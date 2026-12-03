@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tiền nước">
+<meta name="theme-color" content="#0b56b0">
+<title>Tiền nước – Phòng của tôi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b56b0'/%3E%3Cpath d='M32 12C26 22 18 30 18 38a14 14 0 0 0 28 0c0-8-8-16-14-26Z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" id="touchIcon">
+<script>
+/* ======== CẤU HÌNH – chủ nhà sửa các dòng này ======== */
+const CONFIG = {
+  server:   "https://thingsboard.cloud",
+  assetType:"Phòng trọ",
+  house:    "Nhà trọ An Bình",            // tên nhà trọ hiển thị
+  phone:    "",                           // số điện thoại chủ nhà (để trống nếu không muốn hiện)
+  dueDay:   10,                           // hạn thanh toán: ngày 10 tháng sau
+  bank: { bin:"970443", name:"SHB", acc:"1011510504", holder:"NGUYEN DUC DUNG" }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#0f1b2d;--muted:#64748b;--line:#e5eaf1;--brand:#0b56b0;--brand2:#e8f1fc;--ok:#067647;--okbg:#ecfdf3;--warn:#b54708;--warnbg:#fffaeb;--bad:#b42318;--badbg:#fef3f2}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+.muted{color:var(--muted)}.small{font-size:13px}
+/* Đăng nhập */
+#login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 22px 24px;background:linear-gradient(#eaf3fd,#f6f9fd 55%,#dcebfa)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.brand svg{width:52px;height:52px;flex:none}
+.brand b{display:block;font-size:20px;line-height:1.2}.brand span{color:var(--muted);font-size:14px}
+.lcard{background:#fff;border-radius:18px;padding:22px 18px;box-shadow:0 14px 34px rgba(11,86,176,.12)}
+.lcard h1{font-size:22px;margin:0 0 4px}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+input{width:100%;font:inherit;font-size:16px;min-height:48px;padding:10px 14px;border:1.5px solid #cfdbe8;border-radius:12px;background:#fff;color:var(--ink)}
+input:focus{outline:3px solid rgba(11,86,176,.18);border-color:var(--brand)}
+.btn{width:100%;min-height:50px;border:0;border-radius:12px;background:linear-gradient(#1b6fd0,#0b4c9e);color:#fff;font-weight:700;font-size:17px;margin-top:20px}
+.btn:disabled{opacity:.6}
+.err{background:var(--badbg);color:var(--bad);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px;white-space:pre-line}
+.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+/* App */
+header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:10px}
+header h2{font-size:18px;margin:0;flex:1}
+header select{font:inherit;font-size:15px;border:0;border-radius:8px;padding:6px 8px;background:rgba(255,255,255,.18);color:#fff}
+header select option{color:#000}
+header .out{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;padding:5px 10px;font-size:13px}
+main{padding:16px 14px calc(84px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(15,27,45,.06)}
+.card h3{margin:0 0 10px;font-size:15px;color:var(--muted);font-weight:600}
+.big{font-size:34px;font-weight:700;letter-spacing:-.01em;line-height:1.1;font-variant-numeric:tabular-nums}
+.big small{font-size:16px;font-weight:600;color:var(--muted)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}.row span:last-child{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--brand2);border-radius:12px;padding:12px}.stat .l{font-size:13px;color:var(--muted)}.stat .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:3px 10px;border-radius:14px;font-size:13px;font-weight:600}
+.b-ok{background:var(--okbg);color:var(--ok)}.b-warn{background:var(--warnbg);color:var(--warn)}.b-bad{background:var(--badbg);color:var(--bad)}.b-na{background:#eef2f6;color:var(--muted)}
+.blist .it{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.blist .it:last-child{border-bottom:0}
+.blist .m{flex:1}.blist .m b{display:block}.blist .amt{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.chev{color:var(--muted);font-size:20px}
+.qr{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;width:min(260px,80vw);margin:6px auto 10px}
+.qr svg{display:block;width:100%;height:auto}
+.paybox{text-align:center;font-size:14.5px;line-height:1.6}
+.copy{border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px 8px;font-size:12.5px;margin-left:6px}
+.seg{display:flex;background:#eef2f6;border-radius:10px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;border-radius:8px;padding:8px;font-weight:600;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--brand);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.fig{position:relative;height:220px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.axis{fill:var(--muted);font-size:10.5px}.grid{stroke:var(--line)}.bar{fill:var(--brand)}.bar.hi{fill:#e0702c}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);padding:6px 0;min-height:52px}
+nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button.on{color:var(--brand);font-weight:600}
+.sheet{position:fixed;inset:0;z-index:10;background:rgba(15,27,45,.45);display:flex;align-items:flex-end}
+.sheet .in{background:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:#d4dbe4;margin:0 auto 12px}
+.sheet h3{margin:0 0 2px;font-size:19px}
+.close{width:100%;min-height:46px;border:1px solid var(--line);background:#fff;border-radius:12px;margin-top:14px;font-weight:600}
+.empty{text-align:center;color:var(--muted);padding:24px 8px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f1b2d;color:#fff;padding:8px 14px;border-radius:10px;font-size:14px;z-index:20}
+</style>
+</head>
+<body>
+
+<!-- Đăng nhập -->
+<div id="login">
+  <div class="brand">
+    <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0b56b0"/><path d="M32 11C26 22 17 30 17 39a15 15 0 0 0 30 0c0-9-9-17-15-28Z" fill="#fff"/></svg>
+    <div><b id="houseName">Tiền nước</b><span>Phòng của tôi</span></div>
+  </div>
+  <div class="lcard">
+    <h1>Đăng nhập</h1>
+    <div class="muted small">Dùng tài khoản chủ nhà đã cấp cho bạn.</div>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="username" inputmode="email">
+    <label for="pwd">Mật khẩu</label><input id="pwd" type="password" autocomplete="current-password">
+    <div id="lerr" class="err hidden"></div>
+    <button class="btn" id="btnLogin">Đăng nhập</button>
+  </div>
+  <div class="foot">© 2026 Dung Nguyen. All rights reserved.</div>
+</div>
+
+<!-- App -->
+<div id="app" class="hidden">
+  <header><h2 id="hTitle">Phòng của tôi</h2><select id="roomSel" class="hidden" aria-label="Chọn phòng"></select><button class="out" id="btnOut">Thoát</button></header>
+  <main>
+    <div id="aerr" class="err hidden" style="margin-bottom:12px"></div>
+
+    <section data-p="home">
+      <div class="card">
+        <h3 id="hmMonth">Tiền nước tháng này (tạm tính)</h3>
+        <div class="big" id="hmTotal">–</div>
+        <div class="muted small" id="hmUpd"></div>
+      </div>
+      <div class="grid2" style="margin-bottom:14px">
+        <div class="stat"><div class="l">Chỉ số công tơ</div><div class="v" id="hmCur">–</div></div>
+        <div class="stat"><div class="l">Đã dùng tháng này</div><div class="v" id="hmUsed">–</div></div>
+        <div class="stat"><div class="l">Chỉ số đầu kỳ</div><div class="v" id="hmStart">–</div></div>
+        <div class="stat"><div class="l">Hôm nay</div><div class="v" id="hmToday">–</div></div>
+      </div>
+      <div class="card" id="hmDueCard"><h3>Cần thanh toán</h3><div id="hmDue"></div></div>
+      <div class="card"><h3>Chi tiết tháng này</h3><div id="hmRows"></div></div>
+    </section>
+
+    <section data-p="bills" class="hidden">
+      <div class="card blist" id="billList"></div>
+    </section>
+
+    <section data-p="usage" class="hidden">
+      <div class="seg"><button class="on" data-us="day">30 ngày</button><button data-us="month">12 tháng</button></div>
+      <div class="card"><h3 id="usTitle"></h3><div class="fig" id="usChart"></div><div class="muted small" id="usAvg" style="margin-top:6px"></div></div>
+      <div class="card"><h3>Chi tiết</h3><div id="usRows"></div></div>
+    </section>
+  </main>
+  <nav class="tabs">
+    <button class="on" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3Z"/><path d="M9 20v-6h6v6"/></svg>Tổng quan</button>
+    <button data-tab="bills"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path d="M9 8h6M9 12h6"/></svg>Hóa đơn</button>
+    <button data-tab="usage"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Tiêu thụ</button>
+  </nav>
+</div>
+
+<!-- Hóa đơn chi tiết -->
+<div id="sheet" class="sheet hidden" role="dialog" aria-modal="true">
+  <div class="in"><div class="grab"></div><h3 id="shTitle"></h3><div class="muted small" id="shSub"></div>
+    <div id="shBody" style="margin-top:10px"></div>
+    <button class="close" id="shClose">Đóng</button></div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const DAY = 86400000, KEYS = ["bill_total","bill_water","bill_fee","bill_vat","consumption_m3","current_reading"];
+const S = { token:"", refresh:"", rooms:[], cur:null, us:"day", timer:null };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = v => v == null || v === "" ? null : Number(v);
+const fN = (v,d=2) => v == null || isNaN(v) ? "–" : Number(v).toLocaleString("vi-VN",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fM = v => v == null || isNaN(v) ? "–" : Math.round(v).toLocaleString("vi-VN") + " đ";
+const fT = ts => ts ? new Date(ts).toLocaleString("vi-VN",{hour12:false,hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}) : "–";
+const periodOf = ts => { const d = new Date(ts - 6*60000); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0"); };
+const pLabel = p => { const [y,m] = p.split("-"); return "Tháng " + Number(m) + "/" + y; };
+const dayKey = ts => { const d = new Date(ts); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+const ls = { get:k => { try { return localStorage.getItem(k); } catch(e) { return null; } }, set:(k,v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e) {} } };
+const show = (id,on) => $(id).classList.toggle("hidden", !on);
+const err = (id,t) => { $(id).textContent = t || ""; show(id, !!t); };
+const toast = t => { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); };
+$("houseName").textContent = CONFIG.house || "Tiền nước";
+
+/* app icon for “Thêm vào màn hình chính” */
+(() => { const c = document.createElement("canvas"); c.width = c.height = 180; const g = c.getContext("2d");
+  g.fillStyle = "#0b56b0"; g.fillRect(0,0,180,180); g.fillStyle = "#fff"; g.beginPath(); g.moveTo(90,30); g.bezierCurveTo(70,62,48,82,48,108); g.arc(90,108,42,Math.PI,0,true); g.bezierCurveTo(132,82,110,62,90,30); g.fill();
+  $("touchIcon").href = c.toDataURL(); })();
+
+/* ---------- API ---------- */
+async function api(method, path, body, retry = true){
+  let r;
+  try { r = await fetch(CONFIG.server + path, { method, headers: Object.assign({"Content-Type":"application/json"}, S.token ? {"X-Authorization":"Bearer " + S.token} : {}), body: body ? JSON.stringify(body) : undefined }); }
+  catch(e) { throw new Error("Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại."); }
+  if (r.status === 401 && retry && S.refresh && await renew()) return api(method, path, body, false);
+  if (r.status === 401) { const e = new Error("Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại."); e.auth = true; throw e; }
+  if (!r.ok) throw new Error("Lỗi " + r.status + " khi tải dữ liệu.");
+  const t = await r.text(); return t ? JSON.parse(t) : null;
+}
+async function renew(){
+  try { const r = await fetch(CONFIG.server + "/api/auth/token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({refreshToken:S.refresh})});
+    if (!r.ok) return false; const j = await r.json(); S.token = j.token; S.refresh = j.refreshToken; ls.set("tn_refresh", S.refresh); return true; } catch(e) { return false; }
+}
+
+/* ---------- Đăng nhập ---------- */
+$("btnLogin").onclick = async () => {
+  err("lerr"); const email = $("email").value.trim(), pwd = $("pwd").value;
+  if (!email || !pwd) { err("lerr","Nhập email và mật khẩu."); return; }
+  $("btnLogin").disabled = true; $("btnLogin").textContent = "Đang đăng nhập…";
+  try {
+    const r = await fetch(CONFIG.server + "/api/auth/login", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({username:email, password:pwd})});
+    if (r.status === 401) throw new Error("Sai email hoặc mật khẩu.");
+    if (!r.ok) throw new Error("Đăng nhập lỗi " + r.status + ".");
+    const j = await r.json(); S.token = j.token; S.refresh = j.refreshToken;
+    ls.set("tn_refresh", S.refresh); ls.set("tn_email", email); $("pwd").value = "";
+    start();
+  } catch(e) { err("lerr", e.message === "Failed to fetch" ? "Không kết nối được máy chủ." : e.message); }
+  finally { $("btnLogin").disabled = false; $("btnLogin").textContent = "Đăng nhập"; }
+};
+$("pwd").addEventListener("keydown", e => { if (e.key === "Enter") $("btnLogin").click(); });
+$("btnOut").onclick = () => { ls.set("tn_refresh", null); S.token = S.refresh = ""; clearInterval(S.timer); show("app",false); show("login",true); };
+function toLogin(m){ clearInterval(S.timer); show("app",false); show("login",true); err("lerr", m); }
+function start(){ show("login",false); show("app",true); load(); clearInterval(S.timer); S.timer = setInterval(load, 120000); }
+
+/* ---------- Tải dữ liệu ---------- */
+const key = (type,k) => ({type, key:k});
+async function load(){
+  err("aerr");
+  try {
+    const res = await api("POST","/api/entitiesQuery/find",{
+      entityFilter:{type:"assetType", assetType:CONFIG.assetType, assetTypes:[CONFIG.assetType], resolveMultiple:true},
+      pageLink:{page:0,pageSize:20,sortOrder:{key:key("ENTITY_FIELD","name"),direction:"ASC"}},
+      entityFields:[key("ENTITY_FIELD","name"), key("ENTITY_FIELD","label")],
+      latestValues:[key("ATTRIBUTE","people"), key("ATTRIBUTE","start_reading")].concat(KEYS.map(k => key("TIME_SERIES",k)))});
+    const rooms = (res.data || []).map(d => { const L = d.latest || {}, A = L.ATTRIBUTE || {}, T = L.TIME_SERIES || {}, F = L.ENTITY_FIELD || {}, g = (o,k) => o[k] ? o[k].value : null;
+      return { id:d.entityId.id, name:g(F,"name"), label:g(F,"label"), people:num(g(A,"people")), start:num(g(A,"start_reading")), cur:num(g(T,"current_reading")), used:num(g(T,"consumption_m3")),
+        total:num(g(T,"bill_total")), water:num(g(T,"bill_water")), fee:num(g(T,"bill_fee")), vat:num(g(T,"bill_vat")), ts:T.bill_total ? Number(T.bill_total.ts) : null, hist:{}, paid:{}, daily:{} }; });
+    for (const r of rooms) await Promise.all([loadHist(r), loadPaid(r), loadDaily(r)]);
+    S.rooms = rooms;
+    if (!rooms.length) { err("aerr","Tài khoản chưa được gắn phòng nào. Liên hệ chủ nhà."); return; }
+    const keep = S.cur && rooms.find(r => r.id === S.cur.id); S.cur = keep || rooms[0];
+    $("roomSel").innerHTML = rooms.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join(""); $("roomSel").value = S.cur.id; show("roomSel", rooms.length > 1);
+    render();
+  } catch(e) { if (e.auth) toLogin(e.message); else err("aerr", e.message); }
+}
+async function loadHist(r){
+  const end = Date.now(), res = await api("GET",`/api/plugins/telemetry/ASSET/${r.id}/values/timeseries?keys=${KEYS.join(",")}&startTs=${end-400*DAY}&endTs=${end}&limit=50000&agg=NONE&orderBy=ASC`);
+  const byTs = {}; Object.entries(res || {}).forEach(([k,a]) => a.forEach(p => { (byTs[p.ts] = byTs[p.ts] || {ts:Number(p.ts)})[k] = num(p.value); }));
+  Object.values(byTs).forEach(x => { if (x.bill_total == null) return; const p = periodOf(x.ts); if (!r.hist[p] || x.ts > r.hist[p].ts) r.hist[p] = x; });
+  Object.entries(r.hist).forEach(([p,x]) => { x.period = p; x.startR = x.current_reading != null && x.consumption_m3 != null ? x.current_reading - x.consumption_m3 : null; });
+}
+async function loadPaid(r){
+  try { const at = await api("GET",`/api/plugins/telemetry/ASSET/${r.id}/values/attributes`);
+    (at || []).forEach(a => { const m = /^paid_(\d{4}-\d{2})$/.exec(a.key); if (m && Number(a.value) > 0) r.paid[m[1]] = Number(a.value); }); } catch(e) { if (e.auth) throw e; }
+}
+async function loadDaily(r){
+  try {
+    const rels = await api("GET",`/api/relations/info?fromId=${r.id}&fromType=ASSET`), d = (rels || []).find(x => x.to && x.to.entityType === "DEVICE"); if (!d) return;
+    const end = Date.now(), res = await api("GET",`/api/plugins/telemetry/DEVICE/${d.to.id}/values/timeseries?keys=volume_m3&startTs=${end-35*DAY}&endTs=${end}&limit=20000&agg=NONE&orderBy=ASC`);
+    const s = ((res && res.volume_m3) || []).map(p => ({ts:Number(p.ts), v:num(p.value)}));
+    for (let i = 1; i < s.length; i++) { const dv = s[i].v - s[i-1].v; if (dv > 0) { const k = dayKey(s[i].ts); r.daily[k] = (r.daily[k] || 0) + dv; } }
+  } catch(e) { if (e.auth) throw e; }
+}
+$("roomSel").onchange = () => { S.cur = S.rooms.find(r => r.id === $("roomSel").value); render(); };
+
+/* ---------- VietQR ---------- */
+const roomCode = r => { const d = String(r.name || "").match(/\d+/); return "P" + (d ? d[0] : "X"); };
+const memo = (r,p) => roomCode(r) + " HD" + p.replace("-","");
+function tlv(id,v){ v = String(v); return id + String(v.length).padStart(2,"0") + v; }
+function crc16(s){ let c = 0xFFFF; for (let i = 0; i < s.length; i++) { c ^= s.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; } return c.toString(16).toUpperCase().padStart(4,"0"); }
+function vietqr(amount, m){ const b = CONFIG.bank, acct = tlv("00","A000000727") + tlv("01", tlv("00",b.bin) + tlv("01",b.acc)) + tlv("02","QRIBFTTA");
+  const p = tlv("00","01") + tlv("01","12") + tlv("38",acct) + tlv("53","704") + tlv("54",String(Math.round(amount))) + tlv("58","VN") + tlv("62", tlv("08",m)) + "6304"; return p + crc16(p); }
+function qrSvg(t){ if (!window.qrcode) return '<div class="muted small" style="padding:30px 0">Chưa tải được mã QR, kiểm tra mạng.</div>'; const q = qrcode(0,"M"); q.addData(t); q.make(); return q.createSvgTag({cellSize:4, margin:2, scalable:true}); }
+const dueDate = p => { const [y,m] = p.split("-").map(Number); return new Date(y, m, CONFIG.dueDay, 23, 59).getTime(); };
+function status(r,p){
+  if (r.paid[p]) return ["b-ok","Đã thanh toán"];
+  if (p === periodOf(Date.now())) return ["b-na","Tạm tính"];
+  return Date.now() > dueDate(p) ? ["b-bad","Quá hạn"] : ["b-warn","Chưa thanh toán"];
+}
+
+/* ---------- Vẽ ---------- */
+function render(){
+  const r = S.cur, cur = periodOf(Date.now()), today = r.daily[dayKey(Date.now())] || 0;
+  $("hTitle").textContent = r.name;
+  $("hmMonth").textContent = "Tiền nước " + pLabel(cur).toLowerCase() + " (tạm tính)";
+  $("hmTotal").textContent = fM(r.total); $("hmUpd").textContent = "Cập nhật " + fT(r.ts);
+  $("hmCur").textContent = fN(r.cur) + " m³"; $("hmUsed").textContent = fN(r.used) + " m³"; $("hmStart").textContent = fN(r.start) + " m³"; $("hmToday").textContent = fN(today) + " m³";
+  $("hmRows").innerHTML = [["Số người", r.people ?? "–"],["Tiền nước", fM(r.water)],["Phí bảo vệ môi trường (10%)", fM(r.fee)],["Thuế GTGT (5%)", fM(r.vat)],["Tổng tạm tính", fM(r.total)]].map(([a,b]) => `<div class="row"><span>${a}</span><span>${esc(b)}</span></div>`).join("");
+  const due = Object.keys(r.hist).filter(p => p < cur && !r.paid[p] && r.hist[p].bill_total > 0).sort();
+  $("hmDue").innerHTML = due.length ? due.map(p => { const [c,t] = status(r,p); return `<div class="row" data-p="${p}" style="cursor:pointer"><span>${pLabel(p)} <span class="badge ${c}">${t}</span></span><span>${fM(r.hist[p].bill_total)} ›</span></div>`; }).join("")
+    : '<div class="muted">Bạn không còn hóa đơn nào cần thanh toán. 👍</div>';
+  $("hmDue").querySelectorAll("[data-p]").forEach(el => el.onclick = () => openBill(el.dataset.p));
+  const ps = Object.keys(r.hist).sort().reverse();
+  $("billList").innerHTML = ps.length ? ps.map(p => { const h = r.hist[p], [c,t] = status(r,p);
+    return `<div class="it" data-p="${p}" role="button" tabindex="0"><div class="m"><b>${pLabel(p)}</b><span class="muted small">${fN(h.consumption_m3)} m³</span></div><div><div class="amt">${fM(h.bill_total)}</div><span class="badge ${c}">${t}</span></div><span class="chev">›</span></div>`; }).join("")
+    : '<div class="empty">Chưa có hóa đơn.</div>';
+  $("billList").querySelectorAll(".it").forEach(el => el.onclick = () => openBill(el.dataset.p));
+  renderUsage();
+}
+function openBill(p){
+  const r = S.cur, h = r.hist[p], [c,t] = status(r,p), b = CONFIG.bank, m = memo(r,p);
+  $("shTitle").textContent = "Hóa đơn " + pLabel(p).toLowerCase(); $("shSub").innerHTML = `${esc(r.name)} · <span class="badge ${c}">${t}</span>`;
+  let pay = "";
+  if (r.paid[p]) pay = `<div class="card" style="background:var(--okbg);text-align:center;color:var(--ok);font-weight:700">Đã thanh toán lúc ${fT(r.paid[p])}</div>`;
+  else if (h.bill_total > 0 && p !== periodOf(Date.now())) pay = `<div class="paybox"><b>Quét mã bằng app ngân hàng để thanh toán</b>
+      <div class="qr">${qrSvg(vietqr(h.bill_total, m))}</div>
+      ${esc(b.name)} · <b>${esc(b.acc)}</b> <button class="copy" data-c="${esc(b.acc)}">Sao chép</button><br>${esc(b.holder)}<br>
+      Số tiền: <b>${fM(h.bill_total)}</b><br>Nội dung: <b>${esc(m)}</b> <button class="copy" data-c="${esc(m)}">Sao chép</button><br>
+      <span class="muted small">Hạn thanh toán: ${new Date(dueDate(p)).toLocaleDateString("vi-VN")}. Đang mở trên chính điện thoại này? Chụp màn hình mã QR rồi chọn “Quét từ ảnh” trong app ngân hàng.</span></div>`;
+  else if (p === periodOf(Date.now())) pay = `<div class="muted small" style="text-align:center">Hóa đơn tháng này đang tạm tính. Mã QR thanh toán có sau khi chốt kỳ ngày 1 tháng sau.</div>`;
+  $("shBody").innerHTML = pay + `<div class="card" style="box-shadow:none;border:1px solid var(--line);margin-top:12px">` +
+    [["Chỉ số đầu kỳ",fN(h.startR)+" m³"],["Chỉ số cuối kỳ",fN(h.current_reading)+" m³"],["Lượng nước sử dụng",fN(h.consumption_m3)+" m³"],["Tiền nước",fM(h.bill_water)],["Phí BVMT (10%)",fM(h.bill_fee)],["Thuế GTGT (5%)",fM(h.bill_vat)],["<b>Tổng cộng</b>","<b>"+fM(h.bill_total)+"</b>"]]
+    .map(([a,v]) => `<div class="row"><span>${a}</span><span>${v}</span></div>`).join("") + `</div>`;
+  $("shBody").querySelectorAll(".copy").forEach(btn => btn.onclick = async () => { try { await navigator.clipboard.writeText(btn.dataset.c); toast("Đã sao chép"); } catch(e) { toast(btn.dataset.c); } });
+  show("sheet", true);
+}
+$("shClose").onclick = () => show("sheet", false);
+$("sheet").addEventListener("click", e => { if (e.target.id === "sheet") show("sheet", false); });
+
+/* Tiêu thụ */
+document.querySelectorAll("[data-us]").forEach(b => b.onclick = () => { S.us = b.dataset.us; document.querySelectorAll("[data-us]").forEach(x => x.classList.toggle("on", x === b)); renderUsage(); });
+function renderUsage(){
+  const r = S.cur; if (!r) return; let keys, labels, vals;
+  if (S.us === "day") { keys = []; for (let i = 29; i >= 0; i--) keys.push(dayKey(Date.now() - i*DAY)); labels = keys.map(k => k.slice(8) + "/" + k.slice(5,7)); vals = keys.map(k => r.daily[k] || 0); $("usTitle").textContent = "Nước dùng mỗi ngày (m³)"; }
+  else { keys = []; const d = new Date(); for (let i = 11; i >= 0; i--) { const x = new Date(d.getFullYear(), d.getMonth() - i, 15); keys.push(x.getFullYear() + "-" + String(x.getMonth()+1).padStart(2,"0")); } labels = keys.map(k => "T" + Number(k.slice(5))); vals = keys.map(p => (r.hist[p] || {}).consumption_m3 || 0); $("usTitle").textContent = "Nước dùng mỗi tháng (m³)"; }
+  const nz = vals.filter(v => v > 0), avg = nz.length ? nz.reduce((a,b) => a+b, 0) / nz.length : 0;
+  $("usAvg").textContent = avg ? "Trung bình " + fN(avg) + " m³ / " + (S.us === "day" ? "ngày" : "tháng") + ". Cột cam: dùng gấp đôi trung bình." : "";
+  chart($("usChart"), labels, vals, avg);
+  $("usRows").innerHTML = keys.map((k,i) => [k,i]).reverse().filter(([,i]) => vals[i] > 0).map(([k,i]) => `<div class="row"><span>${S.us === "day" ? k.split("-").reverse().join("/") : pLabel(k)}</span><span>${fN(vals[i],3)} m³</span></div>`).join("") || '<div class="empty">Chưa có dữ liệu.</div>';
+}
+function chart(box, labels, vals, avg){
+  let svg = box.querySelector("svg"); if (!svg) { svg = document.createElementNS("http://www.w3.org/2000/svg","svg"); box.appendChild(svg); }
+  const draw = () => { const W = box.clientWidth, H = box.clientHeight; if (!W) return;
+    const pl = 34, pr = 4, pt = 8, pb = 22, cw = W-pl-pr, ch = H-pt-pb, n = vals.length, mx = Math.max(0.01, ...vals) * 1.15;
+    const st = (x => { const p = Math.pow(10, Math.floor(Math.log10(x))), f = x/p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; })(mx/4);
+    let g = ""; for (let y = 0; y <= mx; y += st) { const yy = pt + ch - y/mx*ch; g += `<line class="grid" x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}"/><text class="axis" x="${pl-4}" y="${yy+3}" text-anchor="end">${y >= 1 ? Math.round(y*10)/10 : Math.round(y*100)/100}</text>`; }
+    const bw = cw/n, every = Math.ceil(n / Math.max(1, Math.floor(cw/38)));
+    vals.forEach((v,i) => { const h = v/mx*ch; g += `<rect class="bar${avg && v > 2*avg ? " hi" : ""}" x="${pl+i*bw+bw*.16}" y="${pt+ch-h}" width="${Math.max(1,bw*.68)}" height="${Math.max(0,h)}" rx="2"/>`;
+      if (i % every === 0) g += `<text class="axis" x="${pl+i*bw+bw/2}" y="${H-6}" text-anchor="middle">${esc(labels[i])}</text>`; });
+    if (avg) { const yy = pt + ch - avg/mx*ch; g += `<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="#e0702c" stroke-dasharray="4 4"/>`; }
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = g; };
+  draw(); if (!box._ro) { box._ro = new ResizeObserver(() => box._d()); box._ro.observe(box); } box._d = draw;
+}
+
+/* Tabs */
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav.tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section[data-p]").forEach(s => s.classList.toggle("hidden", s.dataset.p !== b.dataset.tab));
+  if (b.dataset.tab === "usage") renderUsage(); window.scrollTo(0,0);
+});
+
+/* Khởi động */
+$("email").value = ls.get("tn_email") || "";
+S.refresh = ls.get("tn_refresh") || "";
+(async () => { if (S.refresh && await renew()) start(); else ($("email").value ? $("pwd") : $("email")).focus(); })();
+}
+</script>
+</body>
+</html>
